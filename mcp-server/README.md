@@ -1,6 +1,6 @@
 # CheckBeforeYouShop local MCP server
 
-`@checkbeforeyoushop/mcp-server` runs over stdio and calls the public CheckBeforeYouShop JSON API. Use it for local integration and repeatable fixture-based evaluations. The [hosted MCP server](https://checkbeforeyoushop.com/mcp) runs over Streamable HTTP and also exposes tools for rate history, sign-up promos, and stacking. This package is private and is built from the developer kit checkout.
+`@checkbeforeyoushop/mcp-server` runs over stdio and calls the public CheckBeforeYouShop JSON API. Use it for local integration and repeatable fixture-based evaluations. The [hosted MCP server](https://checkbeforeyoushop.com/mcp) runs over Streamable HTTP and also exposes tools for rate history, sign-up promos, and stacking. It offers a 10-store / 4-hour anonymous preview, with free and Premium personal API keys at [checkbeforeyoushop.com/account/agents](https://checkbeforeyoushop.com/account/agents) (including higher limits and full recorded rate history for Premium accounts). This package is private and is built from the developer kit checkout.
 
 ## Build and run
 

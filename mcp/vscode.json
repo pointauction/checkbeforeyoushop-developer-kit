@@ -1,8 +1,19 @@
 {
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "cbys_api_key",
+      "description": "CheckBeforeYouShop personal API key (cbys_...)",
+      "password": true
+    }
+  ],
   "servers": {
     "cbys": {
       "type": "http",
-      "url": "https://checkbeforeyoushop.com/mcp"
+      "url": "https://checkbeforeyoushop.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:cbys_api_key}"
+      }
     }
   }
 }

@@ -1,7 +1,10 @@
 {
   "mcpServers": {
     "cbys": {
-      "url": "https://checkbeforeyoushop.com/mcp"
+      "url": "https://checkbeforeyoushop.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:CBYS_API_KEY}"
+      }
     }
   }
 }

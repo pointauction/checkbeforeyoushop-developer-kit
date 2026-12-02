@@ -50,29 +50,67 @@ Base URL: `https://checkbeforeyoushop.com`
 
 Successful responses wrap endpoint data in `data`, alongside `data_as_of`, `source`, `attribution`, and `disclosure`. `data_as_of` can be null. Rate values retain their original `rate_unit`; do not compare points, miles, percentages, or flat bonuses as if they share a scale. Store rows include `program`, `rate_kind`, `is_stale`, `last_confirmed_at`, and `go_url`. For a page link use the merchant's `page_url`.
 
-Store detail includes the current verdict, but does not promise a structured percentile or all-time-high metric. The API does not expose the MCP-only raw 21-day history. Any store can lack a listing in a given portal.
+Store detail includes the current verdict, but does not promise a structured percentile or all-time-high metric. Raw rate-change history (`get_rate_history`) is MCP-only: 21 days on anonymous preview and free keys, and the full recorded archive on Premium account keys. Any store can lack a listing in a given portal.
 
-## MCP server
+## Hosted MCP server
 
-Hosted MCP endpoint: `https://checkbeforeyoushop.com/mcp`. It is a stateless Streamable HTTP endpoint; direct JSON-RPC clients send `POST` with `Accept: application/json, text/event-stream`. The endpoint currently advertises seven tools. Access was observed without authentication on 2026-10-20; future access terms may change.
+Hosted MCP endpoint: `https://checkbeforeyoushop.com/mcp`. It is a stateless Streamable HTTP endpoint advertising seven tools; direct JSON-RPC clients send `POST` with `Accept: application/json, text/event-stream`.
+
+### Access tiers and authentication
+
+- **Anonymous preview:** up to **10 unique stores per 4 hours** without an account. Re-checking the same store across tools within 4 hours counts once; `search_stores` and `get_portal` do not consume preview slots.
+- **Free personal API key:** sign in to a free CheckBeforeYouShop.com account and generate a `cbys_...` key at [https://checkbeforeyoushop.com/account/agents](https://checkbeforeyoushop.com/account/agents) for higher personal limits (**60 tool calls/hour**, **300/day**) and 21-day `get_rate_history`.
+- **Premium account API key:** higher limits (**200 tool calls/hour**, **1,500/day**) and **full recorded rate history** on `get_rate_history` instead of the 21-day window.
+
+Send your key in the `Authorization: Bearer cbys_...` header (or `X-API-Key: cbys_...`). Never pass API keys in URLs or query strings.
 
 ### Cursor
 
-Project config template: [`mcp/cursor.json`](mcp/cursor.json). Or use Cursor Settings → Tools & MCP. The config format is based on [Cursor's MCP documentation](https://cursor.com/docs/mcp).
+Project config template: [`mcp/cursor.json`](mcp/cursor.json). Export `CBYS_API_KEY` in your environment so Cursor resolves `${env:CBYS_API_KEY}`, or omit the `headers` block to use the 10-store / 4-hour anonymous preview. You can also configure the server in Cursor Settings → Tools & MCP. The config format follows [Cursor's MCP documentation](https://cursor.com/docs/mcp).
 
 ### VS Code
 
-Project config template: [`mcp/vscode.json`](mcp/vscode.json). VS Code also supports MCP: Add Server. The config format is based on [VS Code MCP setup](https://code.visualstudio.com/docs/agent-customization/mcp-servers) and its [configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
+Project config template: [`mcp/vscode.json`](mcp/vscode.json). It uses VS Code's `inputs` password prompt (`${input:cbys_api_key}`) so your key stays out of version control; omit `inputs` and `headers` to use the 10-store / 4-hour anonymous preview. VS Code also supports `MCP: Add Server`. The config format follows [VS Code MCP setup](https://code.visualstudio.com/docs/agent-customization/mcp-servers) and its [configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration).
 
 ### Claude Code
+
+Anonymous preview:
 
 ```sh
 claude mcp add --transport http cbys https://checkbeforeyoushop.com/mcp
 ```
 
+With a personal API key (with `CBYS_API_KEY` exported in your shell):
+
+```sh
+claude mcp add --transport http cbys https://checkbeforeyoushop.com/mcp --header "Authorization: Bearer $CBYS_API_KEY"
+```
+
 Command format follows [Claude Code MCP docs](https://code.claude.com/docs/en/mcp).
 
-These are source-derived config examples; the clients were not independently installed and tested as part of this kit validation.
+### Codex
+
+Config template for `~/.codex/config.toml` (or project `.codex/config.toml`): [`mcp/codex.toml`](mcp/codex.toml). Export `CBYS_API_KEY` in your shell so Codex reads `bearer_token_env_var = "CBYS_API_KEY"`, or omit `bearer_token_env_var` for the anonymous preview. You can also add it with the Codex CLI:
+
+```sh
+# Anonymous preview
+codex mcp add cbys --url https://checkbeforeyoushop.com/mcp
+
+# With personal API key
+codex mcp add cbys --url https://checkbeforeyoushop.com/mcp --bearer-token-env-var CBYS_API_KEY
+```
+
+### Claude Desktop and personal agents
+
+For Claude Desktop, Instinct, OpenClaw/Hermes, and custom Streamable HTTP clients, point the client at `https://checkbeforeyoushop.com/mcp` and configure the `Authorization: Bearer YOUR_CBYS_API_KEY` header through the client's secret store or environment variables (omit the header for the anonymous preview). Direct Streamable HTTP requests send `POST https://checkbeforeyoushop.com/mcp` with `Accept: application/json, text/event-stream` and `Authorization: Bearer YOUR_CBYS_API_KEY`.
+
+Claude Web and ChatGPT Web custom connectors use the 10-store / 4-hour anonymous preview until OAuth sign-in is added.
+
+### Attribution
+
+Assistants and apps using the hosted MCP server or public JSON API must credit **CheckBeforeYouShop.com** by name, link to each returned `page_url`, and keep `data_as_of`, per-row freshness (`last_confirmed_at` and `is_stale`), and the response disclosure intact.
+
+These client config examples are derived from official client documentation; the external clients were not independently installed and tested live as part of this kit validation.
 
 ## Data and license
 
@@ -84,6 +122,6 @@ The API data is free to use with attribution and a link to each item's `page_url
 
 ## Validation and limits
 
-The specification was re-audited against the service source and validated against live samples on November 22, 2026. Configuration examples follow the linked official client documentation; they are not a guarantee that every client plan or device supports custom connectors.
+The OpenAPI specification was re-audited against the service source and validated against live samples on November 22, 2026. Hosted MCP access limits and client configuration examples were updated on December 2, 2026 against official client documentation and local JSON/TOML syntax checks; external editor and desktop clients were not independently installed and tested live, and custom connector support varies by client plan and device.
 
 For Delta SkyMiles, read the matching row in the full `rates` list. Delta may be absent from `best_rates` because another miles program leads that unit. The store-wide `data_as_of` is the newest confirmation in the response; check Delta's own `last_confirmed_at` and stale flag before quoting it. No Delta row means no tracked listing was returned, not proof that no offer exists.

@@ -1,0 +1,3 @@
+[mcp_servers.cbys]
+url = "https://checkbeforeyoushop.com/mcp"
+bearer_token_env_var = "CBYS_API_KEY"
