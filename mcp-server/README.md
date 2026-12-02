@@ -1,6 +1,6 @@
 # CheckBeforeYouShop local MCP server
 
-`@checkbeforeyoushop/mcp-server` runs over stdio and calls the public CheckBeforeYouShop JSON API. Use it for local integration and repeatable fixture-based evaluations. The [hosted MCP server](https://checkbeforeyoushop.com/mcp) runs over Streamable HTTP and also exposes tools for rate history, sign-up promos, and stacking. It offers a 10-store / 4-hour anonymous preview, with free and Premium personal API keys at [checkbeforeyoushop.com/account/agents](https://checkbeforeyoushop.com/account/agents) (including higher limits and full recorded rate history for Premium accounts). This package is private and is built from the developer kit checkout.
+`@checkbeforeyoushop/mcp-server` runs over stdio and calls the public CheckBeforeYouShop JSON API. Use it for local integration and repeatable fixture-based evaluations. The [hosted MCP server](https://checkbeforeyoushop.com/mcp) runs over Streamable HTTP and also exposes tools for rate history, sign-up promos, and stacking. It offers a 10-store / 4-hour anonymous preview, with free and premium personal API keys at [checkbeforeyoushop.com/account/agents](https://checkbeforeyoushop.com/account/agents) (including higher limits and full recorded rate history for premium accounts). This package is private and is built from the developer kit checkout.
 
 ## Build and run
 
@@ -60,7 +60,7 @@ Add this entry to `.vscode/mcp.json`.
 Add this section to `~/.codex/config.toml`.
 
 ```toml
-[mcp_servers.cbys]
+[mcp_servers.cbys-local]
 command = "node"
 args = ["/abs/path/mcp-server/dist/index.js"]
 ```
@@ -77,11 +77,11 @@ args = ["/abs/path/mcp-server/dist/index.js"]
 
 Each tool rejects unknown argument names. Identity matching is case-insensitive and uses Unicode NFC. `get_store_rates` tries exact program, portal ID, or portal name matches first, then whole words and aliases such as `aa`, `delta`, and `united`. When shorthand matches multiple programs, `program_match` is `ambiguous` and `program_candidates` lists exact choices. A generic term such as `miles`, `points`, or `cash` returns `program_hint` with the relevant `unit` values. When `program_match` is `none`, `available_programs` lists the programs in the full store response.
 
-Compare only within the same `rate_unit` and `rate_kind`. Keep the program and `rate_display`. A one-time bonus is a fixed payout for qualifying activity. An up to rate is an advertised ceiling, and a flat rate ranks ahead at equal value. Store ordering uses `best_category_value` when the API supplies it, while `rate_display` keeps the advertised value. Keep gift-card-only payout restrictions with the rate.
+Compare only within the same `rate_unit` and `rate_kind`. Keep the program and `rate_display`. A one-time bonus is a fixed payment for qualifying activity. An up to rate is an advertised ceiling, and a flat rate ranks ahead at equal value. Store ordering uses `best_category_value` when the API supplies it, while `rate_display` keeps the advertised value. Keep gift-card-only payout restrictions with the rate.
 
 Check each row's `is_stale` and `last_confirmed_at` before quoting it as current. For store rates, `data_as_of` is the newest confirmation in the full store response. The local tool generates `summary` after applying all filters. Responses with rate rows include a separate summary line for each returned unit. Missing rows mean no tracked listing was returned for the selection.
 
-Credit CheckBeforeYouShop, link to the returned item's `page_url`, and carry the `disclosure` when re-serving rates. Show `go_url` only as the outbound portal link the user can choose. Fetching it can trigger an outbound click. The `disclosure` includes the site's wording: "Some portal links may earn us a referral bonus; that never changes the rates or their order."
+Credit CheckBeforeYouShop.com, link to the returned item's `page_url`, and carry the `disclosure` when re-serving rates. Show `go_url` only as the outbound portal link the user can choose. Fetching it can trigger an outbound click. The `disclosure` includes the site's wording: "Some portal links may earn us a referral bonus; that never changes the rates or their order."
 
 ## Offline mode and evaluation
 
